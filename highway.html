@@ -1,0 +1,797 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>FEDOROV & ZHIDKO | Шоссе к правосудию</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800;900&family=Inter:wght@300;400;500;600;700;800&family=Oswald:wght@500;600;700&display=swap" rel="stylesheet">
+  <style>
+    @font-face {
+      font-family: 'LocalSans';
+      src: url('/home/hermes/.local/usr/share/fonts/truetype/dejavu/DejaVuSans.ttf') format('truetype');
+    }
+    @font-face {
+      font-family: 'LocalSerif';
+      src: url('/home/hermes/.local/usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf') format('truetype');
+    }
+
+    :root {
+      --bg: #07090e;
+      --road-color: #11141c;
+      --road-line: #f1c40f;
+      --neon-gold: #e5b358;
+      --neon-gold-glow: rgba(229, 179, 88, 0.4);
+      --neon-cyan: #00e5ff;
+      --text: #ffffff;
+      --text-dim: #9aa4b2;
+      --card-bg: rgba(13, 17, 24, 0.88);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: 'LocalSans', 'Inter', sans-serif;
+      overflow-x: hidden;
+      scroll-behavior: smooth;
+    }
+
+    /* Fixed 3D Highway Canvas in Background */
+    #highway-canvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Atmosphere overlays */
+    .fog-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      background: radial-gradient(circle at 50% 35%, transparent 20%, rgba(7, 9, 14, 0.75) 75%, rgba(7, 9, 14, 0.98) 100%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    .headlights-glow {
+      position: fixed;
+      bottom: -150px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 120vw;
+      height: 450px;
+      background: radial-gradient(ellipse at 50% 100%, rgba(255, 230, 160, 0.12) 0%, rgba(255, 200, 100, 0.04) 45%, transparent 75%);
+      z-index: 2;
+      pointer-events: none;
+    }
+
+    /* Content layers */
+    .page-content {
+      position: relative;
+      z-index: 10;
+    }
+
+    .container {
+      max-width: 1100px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* Header */
+    header {
+      padding: 28px 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo-box {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .logo-text {
+      font-family: 'Cinzel', 'Georgia', serif;
+      font-size: 24px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: var(--text);
+      text-transform: uppercase;
+    }
+
+    .logo-text span {
+      color: var(--neon-gold);
+      text-shadow: 0 0 15px var(--neon-gold-glow);
+    }
+
+    .route-shield {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: var(--neon-gold);
+      border: 1px solid rgba(229, 179, 88, 0.35);
+      background: rgba(229, 179, 88, 0.08);
+      padding: 6px 14px;
+      border-radius: 4px;
+      backdrop-filter: blur(8px);
+      box-shadow: 0 0 15px rgba(229, 179, 88, 0.15);
+    }
+
+    /* Hero Screen */
+    .hero {
+      min-height: 88vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 40px 0;
+    }
+
+    .badge-route {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(13, 17, 24, 0.9);
+      border: 1px solid rgba(229, 179, 88, 0.4);
+      padding: 8px 20px;
+      border-radius: 30px;
+      font-size: 13px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      color: var(--neon-gold);
+      margin-bottom: 24px;
+      box-shadow: 0 0 25px rgba(229, 179, 88, 0.2);
+    }
+
+    .badge-route::before {
+      content: 'ROUTE 214';
+      background: var(--neon-gold);
+      color: #000;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 800;
+      font-size: 10px;
+      padding: 2px 6px;
+      border-radius: 3px;
+    }
+
+    h1 {
+      font-family: 'LocalSerif', 'Cinzel', 'Georgia', serif;
+      font-size: clamp(38px, 6.5vw, 68px);
+      font-weight: 900;
+      line-height: 1.1;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+      letter-spacing: -0.5px;
+      text-shadow: 0 4px 30px rgba(0, 0, 0, 0.9);
+    }
+
+    h1 em {
+      font-style: normal;
+      background: linear-gradient(135deg, #ffffff 0%, var(--neon-gold) 60%, #c48b28 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      display: block;
+      margin-top: 6px;
+    }
+
+    .hero-sub {
+      font-size: clamp(16px, 2.2vw, 20px);
+      color: var(--text-dim);
+      max-width: 680px;
+      margin-bottom: 40px;
+      font-weight: 300;
+      line-height: 1.6;
+    }
+
+    .scroll-indicator {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      color: var(--neon-gold);
+      font-size: 12px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      font-weight: 700;
+      animation: pulseUpDown 2s infinite ease-in-out;
+    }
+
+    @keyframes pulseUpDown {
+      0%, 100% { transform: translateY(0); opacity: 0.7; }
+      50% { transform: translateY(10px); opacity: 1; }
+    }
+
+    .scroll-arrow {
+      width: 22px;
+      height: 22px;
+      border-bottom: 2px solid var(--neon-gold);
+      border-right: 2px solid var(--neon-gold);
+      transform: rotate(45deg);
+    }
+
+    /* Billboards Highway Track */
+    .highway-track {
+      padding: 80px 0 120px;
+      display: flex;
+      flex-direction: column;
+      gap: 140px;
+    }
+
+    /* Billboard wrapper with cinematic framing */
+    .billboard-container {
+      display: flex;
+      width: 100%;
+    }
+
+    .billboard-container.left {
+      justify-content: flex-start;
+    }
+
+    .billboard-container.right {
+      justify-content: flex-end;
+    }
+
+    .billboard {
+      width: 100%;
+      max-width: 660px;
+      background: var(--card-bg);
+      border: 2px solid rgba(229, 179, 88, 0.3);
+      border-radius: 12px;
+      position: relative;
+      padding: 36px 40px;
+      box-shadow: 
+        0 20px 50px rgba(0, 0, 0, 0.8),
+        0 0 30px rgba(229, 179, 88, 0.12),
+        inset 0 0 40px rgba(229, 179, 88, 0.03);
+      backdrop-filter: blur(16px);
+      transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .billboard:hover {
+      border-color: var(--neon-gold);
+      box-shadow: 
+        0 25px 60px rgba(0, 0, 0, 0.9),
+        0 0 50px rgba(229, 179, 88, 0.3);
+      transform: scale(1.02);
+    }
+
+    /* Metal structure props of billboard */
+    .billboard::before {
+      content: '';
+      position: absolute;
+      top: -14px;
+      left: 30px;
+      right: 30px;
+      height: 8px;
+      background: repeating-linear-gradient(90deg, #333 0px, #333 15px, #111 15px, #111 30px);
+      border-radius: 4px;
+      border: 1px solid #555;
+    }
+
+    .billboard-tagline {
+      font-family: 'Oswald', sans-serif;
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      color: var(--neon-gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .billboard-milepost {
+      font-size: 11px;
+      background: rgba(229, 179, 88, 0.15);
+      border: 1px solid var(--neon-gold);
+      padding: 2px 8px;
+      border-radius: 3px;
+    }
+
+    .billboard-amount {
+      font-family: 'LocalSerif', 'Cinzel', serif;
+      font-size: clamp(32px, 5vw, 48px);
+      font-weight: 900;
+      color: #ffffff;
+      line-height: 1.1;
+      margin-bottom: 10px;
+      text-shadow: 0 0 20px rgba(255, 255, 255, 0.3);
+    }
+
+    .billboard-amount .accent {
+      color: var(--neon-gold);
+      text-shadow: 0 0 25px var(--neon-gold-glow);
+    }
+
+    .billboard-title {
+      font-size: 19px;
+      font-weight: 700;
+      color: #e2e8f0;
+      margin-bottom: 14px;
+      line-height: 1.4;
+    }
+
+    .billboard-body {
+      color: var(--text-dim);
+      font-size: 15px;
+      line-height: 1.65;
+      margin-bottom: 24px;
+    }
+
+    .billboard-footer {
+      display: flex;
+      gap: 16px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      flex-wrap: wrap;
+    }
+
+    .pill-stat {
+      font-size: 13px;
+      color: #d1d5db;
+      background: rgba(255, 255, 255, 0.05);
+      padding: 6px 14px;
+      border-radius: 20px;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .pill-stat strong {
+      color: var(--neon-gold);
+    }
+
+    /* Destination City: Fedorov & Zhidko Headquarters */
+    .destination {
+      padding: 100px 0 60px;
+      text-align: center;
+      position: relative;
+    }
+
+    .dest-sign {
+      display: inline-block;
+      background: #004d2c;
+      color: #fff;
+      font-family: 'Oswald', sans-serif;
+      font-size: 16px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      padding: 10px 28px;
+      border: 3px solid #fff;
+      border-radius: 8px;
+      margin-bottom: 30px;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.7);
+    }
+
+    .dest-title {
+      font-family: 'Cinzel', serif;
+      font-size: clamp(36px, 5.5vw, 56px);
+      font-weight: 900;
+      margin-bottom: 20px;
+      text-transform: uppercase;
+    }
+
+    .dest-desc {
+      font-size: 18px;
+      color: var(--text-dim);
+      max-width: 640px;
+      margin: 0 auto 50px;
+      line-height: 1.6;
+    }
+
+    /* Interactive Platform Towers (Stele) */
+    .steles-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 24px;
+      margin-bottom: 70px;
+    }
+
+    .stele-card {
+      background: rgba(13, 17, 24, 0.9);
+      border: 1px solid rgba(229, 179, 88, 0.25);
+      border-radius: 12px;
+      padding: 32px 24px;
+      text-decoration: none;
+      color: #fff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stele-card:hover {
+      border-color: var(--neon-gold);
+      transform: translateY(-8px);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.9), 0 0 30px rgba(229, 179, 88, 0.25);
+    }
+
+    .stele-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: rgba(229, 179, 88, 0.1);
+      border: 1px solid var(--neon-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 0 15px rgba(229, 179, 88, 0.2);
+    }
+
+    .stele-name {
+      font-family: 'Cinzel', serif;
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+
+    .stele-badge {
+      font-family: 'Oswald', sans-serif;
+      font-size: 11px;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      color: var(--neon-gold);
+      margin-bottom: 14px;
+    }
+
+    .stele-desc {
+      font-size: 13px;
+      color: var(--text-dim);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .stele-btn {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--neon-gold);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: auto;
+    }
+
+    /* Final CTA */
+    .highway-cta {
+      background: linear-gradient(180deg, rgba(229, 179, 88, 0.08) 0%, rgba(13, 17, 24, 0.95) 100%);
+      border: 2px solid var(--neon-gold);
+      border-radius: 16px;
+      padding: 60px 40px;
+      text-align: center;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.9), 0 0 40px rgba(229, 179, 88, 0.2);
+      margin-bottom: 80px;
+    }
+
+    .btn-drive {
+      display: inline-flex;
+      align-items: center;
+      gap: 12px;
+      background: linear-gradient(135deg, #e5b358 0%, #b88628 100%);
+      color: #07090e;
+      font-size: 17px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 20px 44px;
+      border-radius: 8px;
+      text-decoration: none;
+      box-shadow: 0 10px 30px rgba(229, 179, 88, 0.4);
+      transition: all 0.25s ease;
+    }
+
+    .btn-drive:hover {
+      transform: translateY(-3px) scale(1.02);
+      box-shadow: 0 15px 40px rgba(229, 179, 88, 0.6);
+    }
+
+    footer {
+      padding: 40px 0;
+      text-align: center;
+      color: #4b5563;
+      font-size: 13px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    @media (max-width: 768px) {
+      .billboard-container.left, .billboard-container.right {
+        justify-content: center;
+      }
+      .billboard { padding: 26px 20px; }
+      .highway-track { gap: 80px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Dynamic 3D Highway Canvas -->
+  <canvas id="highway-canvas"></canvas>
+  <div class="fog-overlay"></div>
+  <div class="headlights-glow"></div>
+
+  <div class="page-content">
+    <div class="container">
+
+      <!-- Header -->
+      <header>
+        <div class="logo-box">
+          <div class="logo-text">FEDOROV <span>&</span> ZHIDKO</div>
+        </div>
+        <div class="route-shield">Санкт-Петербург • РФ</div>
+      </header>
+
+      <!-- Hero Section -->
+      <section class="hero">
+        <div class="badge-route">ПРЯМАЯ ДОРОГА К РЕШЕНИЮ СУДА</div>
+        <h1>
+          С НАМИ ВЫ ТОЧНО
+          <em>ДОЙДЕТЕ ДО ПРАВОСУДИЯ</em>
+        </h1>
+        <p class="hero-desc">
+          Мы не кормим завтраками и не раздаем ложных иллюзий. Судебный процесс против строительных холдингов, банков и недобросовестных компаний — это трасса с жесткими правилами, где побеждает тот, кто держит управление и не оставляет шанса оппоненту.
+        </p>
+
+        <div class="scroll-indicator">
+          <span>КРУТИТЕ ВНИЗ ПО ШОССЕ ДЕЛ</span>
+          <div class="scroll-arrow"></div>
+        </div>
+      </section>
+
+      <!-- Highway Track with Billboards -->
+      <section class="highway-track">
+
+        <!-- Billboard 1 (Left) -->
+        <div class="billboard-container left">
+          <div class="billboard">
+            <div class="billboard-tagline">
+              <span>СПОРАМ ПО 214-ФЗ • ДОЛЕВОЕ СТРОИТЕЛЬСТВО</span>
+              <span class="billboard-milepost">MILE 01</span>
+            </div>
+            <div class="billboard-amount">1 840 000 <span class="accent">₽</span></div>
+            <div class="billboard-title">Строительный брак новостройки вопреки прикрытию «мораторием»</div>
+            <p class="billboard-body">
+              Застройщик сдал квартиру с промерзающими окнами, кривой стяжкой и неработающей вентиляцией, цинично заявив дольщику: «В стране мораторий, никаких выплат не будет». Зашли на объект с аккредитованным экспертом НРС, разложили нарушения и доказали в суде: мораторий касается только сроков передачи ключей, а за строительные дефекты девелопер обязан ответить рублем.
+            </p>
+            <div class="billboard-footer">
+              <div class="pill-stat"><strong>Взыскано:</strong> 100% ущерба</div>
+              <div class="pill-stat"><strong>Штраф ЗоЗПП:</strong> 50% сверху</div>
+              <div class="pill-stat"><strong>Ст. 333 ГК:</strong> отбита полностью</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Billboard 2 (Right) -->
+        <div class="billboard-container right">
+          <div class="billboard">
+            <div class="billboard-tagline">
+              <span>ЗАЩИТА ПРАВ ПОТРЕБИТЕЛЕЙ • АВТОСАЛОНЫ</span>
+              <span class="billboard-milepost">MILE 02</span>
+            </div>
+            <div class="billboard-amount">790 000 <span class="accent">₽</span></div>
+            <div class="billboard-title">Разгром навязанных «опционных договоров» и скрытых страховок</div>
+            <p class="billboard-body">
+              При оформлении кредита на автомобиль клиенту втихаря навесили сертификат «дорожной помощи» и опционный договор от неизвестной конторы на 520 000 ₽, угрожая сорвать сделку. Через жесткую досудебную претензию и суд признали услуги фиктивными, взыскали всю переплату, проценты за пользование деньгами и полумиллионный штраф, сохранив клиенту скидку на авто.
+            </p>
+            <div class="billboard-footer">
+              <div class="pill-stat"><strong>Возврат:</strong> 100% навязанных допов</div>
+              <div class="pill-stat"><strong>Льготная ставка:</strong> сохранена</div>
+              <div class="pill-stat"><strong>Срок:</strong> 45 дней</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Billboard 3 (Left) -->
+        <div class="billboard-container left">
+          <div class="billboard">
+            <div class="billboard-tagline">
+              <span>СПОРАМ С БАНКАМИ • ЗАЩИТА ДОЛЖНИКОВ</span>
+              <span class="billboard-milepost">MILE 03</span>
+            </div>
+            <div class="billboard-amount">1 200 000 <span class="accent">₽</span></div>
+            <div class="billboard-title">Отмена старого судебного приказа и полная очистка счетов</div>
+            <p class="billboard-body">
+              Коллекторы вытащили судебный приказ десятилетней давности и через приставов наложили арест на зарплату и пенсию гражданина. Восстановили пропущенные процессуальные сроки, полностью отменили судебный акт, а при попытке выйти в исковое производство заявили об истечении срока исковой давности (ст. 196 ГК). Все аресты сняты, долг аннулирован.
+            </p>
+            <div class="billboard-footer">
+              <div class="pill-stat"><strong>Списано:</strong> 1 200 000 ₽ долга</div>
+              <div class="pill-stat"><strong>Аресты:</strong> сняты со всех счетов</div>
+              <div class="pill-stat"><strong>Итог:</strong> чистая КИ</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Billboard 4 (Right) -->
+        <div class="billboard-container right">
+          <div class="billboard">
+            <div class="billboard-tagline">
+              <span>СУДЕБНЫЙ КОНТРОЛЬ • ЖКХ И ТАРИФЫ</span>
+              <span class="billboard-milepost">MILE 04</span>
+            </div>
+            <div class="billboard-amount">350 000 <span class="accent">₽</span></div>
+            <div class="billboard-title">Снос незаконных начислений за тепло и общедомовые нужды</div>
+            <p class="billboard-body">
+              Управляющая компания годами списывала внутридомовые протечки и потери тепла в подвале на добросовестных собственников дома. Применили свежие определения Верховного Суда РФ: заставили УК провести аудит ОДПУ, доказали отсутствие оснований для нормативов и добились обязательного перерасчета по лицевым счетам со штрафом по ст. 157 ЖК РФ.
+            </p>
+            <div class="billboard-footer">
+              <div class="pill-stat"><strong>Перерасчет:</strong> в пользу жильцов</div>
+              <div class="pill-stat"><strong>Штраф с УК:</strong> 50% от переплаты</div>
+              <div class="pill-stat"><strong>Предписание ГЖИ:</strong> исполнено</div>
+            </div>
+          </div>
+        </div>
+
+      </section>
+
+      <!-- Destination Section -->
+      <section class="destination">
+        <div class="dest-sign">★ КОНЕЧНАЯ ТОЧКА МАРШРУТА ★</div>
+        <h2 class="dest-title">FEDOROV & ZHIDKO</h2>
+        <p class="dest-desc">
+          Вы пришли по адресу. Мы берем на себя процессуальный удар и доводим спор до осязаемого результата. Проверьте нашу репутацию на ведущих независимых порталах страны:
+        </p>
+
+        <!-- Stele Hub -->
+        <div class="steles-grid">
+          
+          <a href="https://pravoved.ru/lawyer/4046345/" target="_blank" class="stele-card">
+            <div class="stele-icon">⚖️</div>
+            <div class="stele-name">ПРАВОВЕД.РУ</div>
+            <div class="stele-badge">Валерия Жидко • Топ-эксперт</div>
+            <p class="stele-desc">
+              Флагманский профиль партнерской практики. Сотни проверенных ответов, консультаций и прямых обращений.
+            </p>
+            <div class="stele-btn">Перейти на Правовед →</div>
+          </a>
+
+          <a href="https://9111.ru/urist-10447253/" target="_blank" class="stele-card">
+            <div class="stele-icon">💼</div>
+            <div class="stele-name">9111.RU</div>
+            <div class="stele-badge">Константин Федоров • Юрист</div>
+            <p class="stele-desc">
+              Официальный профиль автора правовой аналитики. Свежие публикации по судебной практике и изменениям законов.
+            </p>
+            <div class="stele-btn">Читать на 9111 →</div>
+          </a>
+
+          <a href="https://profi.ru" target="_blank" class="stele-card">
+            <div class="stele-icon">⭐</div>
+            <div class="stele-name">PROFI.RU</div>
+            <div class="stele-badge">Верифицированный профиль</div>
+            <p class="stele-desc">
+              Подтвержденные дипломы, прямые отзывы клиентов и высокая оценка независимого рейтинга специалистов.
+            </p>
+            <div class="stele-btn">Профиль на Профи →</div>
+          </a>
+
+        </div>
+
+        <!-- Big Final CTA -->
+        <div class="highway-cta">
+          <h3 style="font-family: 'Cinzel', serif; font-size: 34px; margin-bottom: 16px;">
+            ВСТАТЬ НА ТРАССУ К ПОБЕДЕ
+          </h3>
+          <p style="color: var(--text-dim); font-size: 17px; max-width: 580px; margin: 0 auto 32px;">
+            Опишите суть спора. Мы без иллюзий скажем реальные шансы на победу и назовем точную сумму, которую взыщем по закону.
+          </p>
+          <a href="https://t.me/Kofenberg" class="btn-drive">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm4.64 6.8c-.15 1.58-.8 5.42-1.13 7.19-.14.75-.42 1-.68 1.03-.58.05-1.02-.38-1.58-.75-.88-.58-1.38-.94-2.23-1.5-.99-.65-.35-1.01.22-1.59.15-.15 2.71-2.48 2.76-2.69a.2.2 0 00-.05-.18c-.06-.05-.14-.03-.21-.02-.09.02-1.49.95-4.22 2.79-.4.27-.76.41-1.08.4-.36-.01-1.04-.2-1.55-.37-.63-.2-1.12-.31-1.08-.66.02-.18.27-.36.75-.55 2.92-1.27 4.86-2.11 5.83-2.51 2.78-1.16 3.35-1.36 3.73-1.36.08 0 .27.02.39.12.1.08.13.19.14.27-.01.06.01.24 0 .38z"/></svg>
+            НАЧАТЬ ДВИЖЕНИЕ В TELEGRAM
+          </a>
+        </div>
+
+      </section>
+
+      <footer>
+        <p>© 2026 FEDOROV & ZHIDKO LEGAL PRACTICE. САНКТ-ПЕТЕРБУРГ. ПРАВОСУДИЕ С ГАРАНТИЕЙ РЕЗУЛЬТАТА.</p>
+      </footer>
+
+    </div>
+  </div>
+
+  <!-- Highway Animation Script -->
+  <script>
+    const canvas = document.getElementById('highway-canvas');
+    const ctx = canvas.getContext('2d');
+
+    let width, height;
+    let scrollPos = 0;
+
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+
+    window.addEventListener('resize', resize);
+    resize();
+
+    window.addEventListener('scroll', () => {
+      scrollPos = window.scrollY;
+    });
+
+    function drawHighway() {
+      ctx.clearRect(0, 0, width, height);
+
+      const horizonY = height * 0.38;
+      const roadBottomW = width * 0.75;
+      const roadTopW = 20;
+
+      const roadBottomLeft = (width - roadBottomW) / 2;
+      const roadBottomRight = roadBottomLeft + roadBottomW;
+      const roadTopCenter = width / 2;
+
+      // Draw asphalt road
+      ctx.beginPath();
+      ctx.moveTo(roadTopCenter - roadTopW / 2, horizonY);
+      ctx.lineTo(roadTopCenter + roadTopW / 2, horizonY);
+      ctx.lineTo(roadBottomRight, height);
+      ctx.lineTo(roadBottomLeft, height);
+      ctx.closePath();
+
+      const roadGrad = ctx.createLinearGradient(0, horizonY, 0, height);
+      roadGrad.addColorStop(0, '#0c0f17');
+      roadGrad.addColorStop(0.5, '#121622');
+      roadGrad.addColorStop(1, '#181e2e');
+      ctx.fillStyle = roadGrad;
+      ctx.fill();
+
+      // Road side borders (glow lines)
+      ctx.strokeStyle = 'rgba(229, 179, 88, 0.4)';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(roadTopCenter - roadTopW / 2, horizonY);
+      ctx.lineTo(roadBottomLeft, height);
+      ctx.moveTo(roadTopCenter + roadTopW / 2, horizonY);
+      ctx.lineTo(roadBottomRight, height);
+      ctx.stroke();
+
+      // Dashed yellow center lines moving with scroll
+      const totalDashes = 14;
+      const speedFactor = (scrollPos * 0.0035) % 1;
+
+      for (let i = 0; i < totalDashes; i++) {
+        let t = (i / totalDashes + speedFactor) % 1;
+        // Non-linear perspective scaling
+        let p = Math.pow(t, 2.5);
+
+        let curY = horizonY + (height - horizonY) * p;
+        let curH = Math.max(3, 45 * p);
+        let curW = Math.max(1, 8 * p);
+
+        ctx.fillStyle = '#f1c40f';
+        ctx.shadowColor = 'rgba(241, 196, 15, 0.5)';
+        ctx.shadowBlur = 10 * p;
+
+        ctx.fillRect(roadTopCenter - curW / 2, curY, curW, curH);
+      }
+
+      ctx.shadowBlur = 0;
+      requestAnimationFrame(drawHighway);
+    }
+
+    drawHighway();
+  </script>
+</body>
+</html>
