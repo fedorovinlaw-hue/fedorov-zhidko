@@ -1,0 +1,633 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Google Cloud $300 | Master Guide</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: rgba(22, 30, 49, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary: #38bdf8;
+      --primary-glow: rgba(56, 189, 248, 0.35);
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.3);
+      --warning: #f59e0b;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --radius: 16px;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      background-image: 
+        radial-gradient(circle at 10% 20%, rgba(56, 189, 248, 0.12) 0%, transparent 40%),
+        radial-gradient(circle at 90% 80%, rgba(16, 185, 129, 0.08) 0%, transparent 40%);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 90px;
+      overflow-x: hidden;
+    }
+
+    /* Container */
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
+    /* Header Badge */
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 6px 12px;
+      border-radius: 100px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--primary);
+      margin-bottom: 12px;
+    }
+    .hero-badge span {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 8px var(--primary);
+    }
+
+    /* Hero */
+    .hero-title {
+      font-size: 24px;
+      font-weight: 800;
+      line-height: 1.25;
+      margin-bottom: 8px;
+      background: linear-gradient(135deg, #ffffff 30%, #94a3b8 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-subtitle {
+      font-size: 14px;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    /* Stats Grid */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      padding: 12px 10px;
+      border-radius: var(--radius);
+      text-align: center;
+    }
+    .stat-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+    .stat-lbl {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Interactive Savings Calculator */
+    .calc-box {
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.8), rgba(15, 23, 42, 0.9));
+      border: 1px solid rgba(56, 189, 248, 0.25);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 24px;
+      box-shadow: 0 10px 30px -10px var(--primary-glow);
+    }
+    .calc-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .calc-title {
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .calc-slider-wrap {
+      margin: 16px 0;
+    }
+    .calc-slider {
+      width: 100%;
+      height: 6px;
+      border-radius: 5px;
+      background: #334155;
+      outline: none;
+      -webkit-appearance: none;
+    }
+    .calc-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: var(--primary);
+      cursor: pointer;
+      box-shadow: 0 0 12px var(--primary);
+    }
+    .calc-result {
+      background: rgba(0, 0, 0, 0.25);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .calc-save-val {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--accent);
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 16px;
+    }
+    .card-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Buttons */
+    .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 14px 20px;
+      border-radius: 14px;
+      font-size: 15px;
+      font-weight: 600;
+      border: none;
+      cursor: pointer;
+      text-decoration: none;
+      transition: all 0.2s ease;
+    }
+    .btn:active {
+      transform: scale(0.98);
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #0284c7, #0284c7);
+      background-color: var(--primary);
+      color: #04101e;
+      box-shadow: 0 4px 20px var(--primary-glow);
+    }
+    .btn-accent {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border: 1px solid var(--card-border);
+    }
+
+    /* Alert / Warning Box */
+    .alert-box {
+      background: rgba(245, 158, 11, 0.08);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.5;
+      color: #fef3c7;
+      margin: 12px 0;
+    }
+    .alert-box strong {
+      color: var(--warning);
+    }
+
+    /* Steps Accordion */
+    .step-item {
+      border: 1px solid var(--card-border);
+      background: rgba(15, 23, 42, 0.5);
+      border-radius: 14px;
+      margin-bottom: 10px;
+      overflow: hidden;
+      transition: all 0.2s ease;
+    }
+    .step-header {
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: pointer;
+    }
+    .step-header:active {
+      background: rgba(255, 255, 255, 0.03);
+    }
+    .step-num-title {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .step-num {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .step-arrow {
+      color: var(--text-muted);
+      transition: transform 0.2s ease;
+      font-size: 12px;
+    }
+    .step-item.open .step-arrow {
+      transform: rotate(180deg);
+    }
+    .step-content {
+      display: none;
+      padding: 14px 16px 16px;
+      border-top: 1px solid var(--card-border);
+      font-size: 13px;
+      line-height: 1.6;
+      color: #cbd5e1;
+    }
+    .step-item.open .step-content {
+      display: block;
+    }
+
+    /* Code Snippet */
+    .code-box {
+      position: relative;
+      background: #020617;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 10px;
+      padding: 12px;
+      margin: 10px 0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 12px;
+      color: #38bdf8;
+      overflow-x: auto;
+    }
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      background: rgba(255, 255, 255, 0.1);
+      border: none;
+      color: #cbd5e1;
+      padding: 4px 8px;
+      border-radius: 6px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* Bottom Nav Bar */
+    .tabbar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(9, 13, 22, 0.85);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-around;
+      padding: 10px 16px 20px;
+      z-index: 100;
+    }
+    .tab-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      background: none;
+      border: none;
+      color: var(--text-muted);
+      font-size: 11px;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      color: var(--primary);
+    }
+    .tab-icon {
+      font-size: 18px;
+    }
+
+    /* Tabs Content */
+    .tab-content {
+      display: none;
+    }
+    .tab-content.active {
+      display: block;
+      animation: fadeIn 0.25s ease;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+
+    <!-- TAB 1: OVERVIEW & OFFER -->
+    <div id="tab-overview" class="tab-content active">
+      <div class="hero-badge">
+        <span></span> ЭКСКЛЮЗИВ ДЛЯ ЗАКРЫТОЙ ГРУППЫ
+      </div>
+      <h1 class="hero-title" id="user-greeting">Как получить $300 в Google Cloud на нейросети</h1>
+      <p class="hero-subtitle">Официальный обход ограничений из РФ: безлимитные токены Gemini 3.1 Pro & Claude без абонентской платы на 90 дней.</p>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-val">$300</div>
+          <div class="stat-lbl">Грант Google</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">90 дн.</div>
+          <div class="stat-lbl">Срок действия</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-val">0 ₽</div>
+          <div class="stat-lbl">За токены</div>
+        </div>
+      </div>
+
+      <!-- Savings Calculator -->
+      <div class="calc-box">
+        <div class="calc-header">
+          <span class="calc-title">🧮 Твоя чистая экономия</span>
+          <span style="font-size: 12px; color: var(--primary);" id="calc-sub-count">2 подписки</span>
+        </div>
+        <p style="font-size: 12px; color: var(--text-muted); margin-bottom: 8px;">
+          Сколько сервисов ты оплачиваешь (ChatGPT Plus, Claude Pro, Midjourney):
+        </p>
+        <div class="calc-slider-wrap">
+          <input type="range" min="1" max="5" value="2" class="calc-slider" id="sub-slider" oninput="updateCalc(this.value)">
+        </div>
+        <div class="calc-result">
+          <span style="font-size: 13px; color: #cbd5e1;">Экономия в год:</span>
+          <span class="calc-save-val" id="calc-save-amount">48 000 ₽</span>
+        </div>
+      </div>
+
+      <!-- Call to Action Banner -->
+      <div class="card" style="border-color: rgba(56, 189, 248, 0.3);">
+        <div class="card-title">💳 Шаг 0: Подготовка карты</div>
+        <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 14px;">
+          Карты банков РФ не подходят. Мы используем проверенный сервис <strong>WantToPay</strong> — виртуальная карта одобряется Google Cloud за 1 минуту без паспорта.
+        </p>
+        <a href="https://t.me/WantToPayBot?start=w17851188--FEKGT" target="_blank" class="btn btn-primary" onclick="vibrate()">
+          <span>Оформить карту в WantToPay</span>
+          <span>→</span>
+        </a>
+      </div>
+
+      <button class="btn btn-secondary" onclick="switchTab('tab-manual')" style="margin-top: 10px;">
+        📖 Читать пошаговый мануал
+      </button>
+    </div>
+
+    <!-- TAB 2: STEP BY STEP MANUAL -->
+    <div id="tab-manual" class="tab-content">
+      <h2 style="font-size: 20px; font-weight: 800; margin-bottom: 6px;">Пошаговый регламент</h2>
+      <p style="font-size: 13px; color: var(--text-muted); margin-bottom: 16px;">Следуйте строго по шагам, чтобы гарантированно получить $300 без блокировок.</p>
+
+      <!-- Step 0 -->
+      <div class="step-item open">
+        <div class="step-header" onclick="toggleStep(this)">
+          <div class="step-num-title">
+            <div class="step-num">0</div>
+            <span>Выпуск карты и баланс $35</span>
+          </div>
+          <span class="step-arrow">▼</span>
+        </div>
+        <div class="step-content">
+          <p>1. Откройте бота: <a href="https://t.me/WantToPayBot?start=w17851188--FEKGT" style="color: var(--primary);">@WantToPayBot</a>.</p>
+          <p>2. Тариф: <strong>«Карта Easy»</strong> с поддержкой 3D-Secure (оформляется за 1 минуту).</p>
+          <div class="alert-box">
+            <strong>⚠️ КРИТИЧЕСКИЙ СЕКРЕТ АНТИФРОДА:</strong><br>
+            При пополнении выберите <strong>$35</strong>. Google делает проверочный холд $1, а затем замораживает ~$25-30 для проверки баланса. Если на карте меньше $30 — Google выдаёт перманентный бан! С балансом $35 верификация проходит мгновенно, а сумма размораживается обратно.
+          </div>
+        </div>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="step-item">
+        <div class="step-header" onclick="toggleStep(this)">
+          <div class="step-num-title">
+            <div class="step-num">1</div>
+            <span>Создание проекта в Cloud Console</span>
+          </div>
+          <span class="step-arrow">▼</span>
+        </div>
+        <div class="step-content">
+          <p>1. Перейдите в <a href="https://console.cloud.google.com/" target="_blank" style="color: var(--primary);">console.cloud.google.com</a> под личным Google-аккаунтом.</p>
+          <p>2. Нажмите <strong>«NEW PROJECT»</strong>.</p>
+          <p>3. <strong>ЖЕЛЕЗНОЕ ПРАВИЛО:</strong> в поле Organization выберите <strong>«No organization»</strong> (иначе корпоративные политики заблокируют доступ к LLM).</p>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step-item">
+        <div class="step-header" onclick="toggleStep(this)">
+          <div class="step-num-title">
+            <div class="step-num">2</div>
+            <span>Привязка карты и активация $300</span>
+          </div>
+          <span class="step-arrow">▼</span>
+        </div>
+        <div class="step-content">
+          <p>1. В левом меню откройте <strong>Billing → Manage billing accounts</strong>.</p>
+          <p>2. Нажмите <strong>«Start My Free Trial»</strong>.</p>
+          <p>3. Введите реквизиты карты WantToPay. Код 3D-Secure прилетит в Telegram-бота WantToPay.</p>
+          <p>4. Нажмите Submit — баланс пополняется на <strong>$300 кредитов</strong>!</p>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step-item">
+        <div class="step-header" onclick="toggleStep(this)">
+          <div class="step-num-title">
+            <div class="step-num">3</div>
+            <span>Генерация сервисного ключа JSON</span>
+          </div>
+          <span class="step-arrow">▼</span>
+        </div>
+        <div class="step-content">
+          <p>1. Перейдите в <strong>IAM & Admin → Service Accounts</strong>.</p>
+          <p>2. Нажмите <strong>Create Service Account</strong>, укажите имя `ai-bridge`.</p>
+          <p>3. Назначьте роль: <strong>Vertex AI User</strong>.</p>
+          <p>4. Вкладка <strong>Keys → Add Key → Create new key → JSON</strong>. Файл скачается на устройство.</p>
+        </div>
+      </div>
+
+      <!-- Step 4 -->
+      <div class="step-item">
+        <div class="step-header" onclick="toggleStep(this)">
+          <div class="step-num-title">
+            <div class="step-num">4</div>
+            <span>Подключение в любой софт</span>
+          </div>
+          <span class="step-arrow">▼</span>
+        </div>
+        <div class="step-content">
+          <p>Ключ подходит для: <strong>NextChat, OpenWebUI, LibreChat, SillyTavern, Cursor, Python</strong>.</p>
+          <p>Пример прямого REST-вызова Gemini 3.1 Pro:</p>
+          <div class="code-box">
+            <button class="copy-btn" onclick="copySnippet()">Copy</button>
+            <pre id="code-snippet">POST https://aiplatform.googleapis.com/...
+Model: google/gemini-3.1-pro-preview
+Max Tokens: 8192 | Context: 2M</pre>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB 3: VIP SUPPORT & TURNKEY -->
+    <div id="tab-vip" class="tab-content">
+      <div class="hero-badge" style="background: rgba(16, 185, 129, 0.15); border-color: rgba(16, 185, 129, 0.3); color: var(--accent);">
+        💎 ПРИВАТНЫЙ СЕРВИС
+      </div>
+      <h2 style="font-size: 22px; font-weight: 800; margin-bottom: 8px;">Настройка «Под ключ»</h2>
+      <p style="font-size: 13px; color: var(--text-muted); line-height: 1.5; margin-bottom: 20px;">
+        Нет времени разбираться с консолью Google, картами и JSON-ключами? Сделаем всю инфраструктуру за вас с гарантией результата.
+      </p>
+
+      <div class="card">
+        <div style="font-size: 18px; font-weight: 800; color: var(--accent); margin-bottom: 10px;">3 900 ₽</div>
+        <ul style="font-size: 13px; color: #cbd5e1; list-style: none; line-height: 1.8; margin-bottom: 16px;">
+          <li>✓ Выпуск зарубежной карты и пополнение баланса</li>
+          <li>✓ Создание и верификация проекта Google Cloud</li>
+          <li>✓ Активация $300 Welcome Credits на 90 дней</li>
+          <li>✓ Генерация сервисного API-ключа</li>
+          <li>✓ Подключение к вашему интерфейсу (Web/App/Telegram)</li>
+          <li>✓ Пожизненная поддержка в закрытом чате</li>
+        </ul>
+
+        <a href="https://t.me/Kofenberg" target="_blank" class="btn btn-accent" onclick="vibrate()">
+          <span>Заказать настройку под ключ</span>
+          <span>⚡</span>
+        </a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Bottom Navigation Tabbar -->
+  <nav class="tabbar">
+    <button class="tab-btn active" onclick="switchTab('tab-overview', this)">
+      <span class="tab-icon">🔥</span>
+      <span>Главная</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab-manual', this)">
+      <span class="tab-icon">📖</span>
+      <span>Мануал</span>
+    </button>
+    <button class="tab-btn" onclick="switchTab('tab-vip', this)">
+      <span class="tab-icon">💎</span>
+      <span>Под ключ</span>
+    </button>
+  </nav>
+
+  <script>
+    // Init Telegram WebApp
+    const tg = window.Telegram?.WebApp;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      tg.setHeaderColor('#090d16');
+      tg.setBackgroundColor('#090d16');
+
+      const user = tg.initDataUnsafe?.user;
+      if (user?.first_name) {
+        document.getElementById('user-greeting').innerText = `${user.first_name}, забирай $300 в Google Cloud`;
+      }
+    }
+
+    function vibrate() {
+      if (tg?.HapticFeedback) {
+        tg.HapticFeedback.impactOccurred('medium');
+      }
+    }
+
+    function switchTab(tabId, el) {
+      vibrate();
+      document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      if (el) el.classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function toggleStep(el) {
+      vibrate();
+      const parent = el.parentElement;
+      parent.classList.toggle('open');
+    }
+
+    function updateCalc(val) {
+      const counts = ["1 сервис", "2 сервиса", "3 сервиса", "4 сервиса", "5+ сервисов"];
+      const savings = ["24 000 ₽", "48 000 ₽", "72 000 ₽", "96 000 ₽", "120 000+ ₽"];
+      document.getElementById('calc-sub-count').innerText = counts[val - 1];
+      document.getElementById('calc-save-amount').innerText = savings[val - 1];
+    }
+
+    function copySnippet() {
+      vibrate();
+      const text = document.getElementById('code-snippet').innerText;
+      navigator.clipboard.writeText(text);
+      const btn = document.querySelector('.copy-btn');
+      btn.innerText = 'Copied! ✓';
+      setTimeout(() => btn.innerText = 'Copy', 2000);
+    }
+  </script>
+</body>
+</html>
