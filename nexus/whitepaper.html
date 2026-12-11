@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CardForge & MTG Nexus | Ecosystem Specification & Technical Brief</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background: #090d16;
+      color: #f1f5f9;
+      line-height: 1.7;
+      padding: 40px 20px;
+      margin: 0;
+    }
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+    .nav-bar {
+      display: flex;
+      gap: 16px;
+      margin-bottom: 30px;
+      font-size: 14px;
+      font-family: 'JetBrains Mono', monospace;
+    }
+    .nav-bar a {
+      color: #38bdf8;
+      text-decoration: none;
+      font-weight: 600;
+    }
+    .nav-bar a:hover { text-decoration: underline; }
+    pre {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 30px;
+      border-radius: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+      white-space: pre-wrap;
+      word-break: break-word;
+      color: #e2e8f0;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="nav-bar">
+      <a href="index.html">&larr; Back to Nexus Overview</a>
+      <span>|</span>
+      <a href="hardware-spec.html">View Hardware Blueprints</a>
+    </div>
+    <pre># CARDFORGE &amp; MTG NEXUS: ECOSYSTEM SPECIFICATION &amp; TECHNICAL BRIEF (ТЗ)
+**Autonomous Physical TCG Sorter &amp; Cloud AI Simulation Engine for Magic: The Gathering**
+**Version:** 1.0.0-PROD  
+**Author / Lead:** Konstantin Fedorov (Kofenberg)  
+**Contact:** `Kofenberginbusiness@gmail.com`  
+**Target Program:** Cloud Startup Accelerators &amp; Grants (AWS Activate Founders / Microsoft Founders Hub)
+
+---
+
+## 1. Executive Summary &amp; Market Opportunity
+
+### 1.1. Problem Statement
+The secondary market for Trading Card Games (TCG), specifically **Magic: The Gathering (MTG)**, is a multi-billion dollar global industry. However, it suffers from two critical operational bottlenecks:
+1. **Physical Labor Bottleneck (Bulk Cards / «Весовое пайло»):** Stores, collectors, and secondary sellers accumulate millions of unsorted cards. Manually cataloging, grading, and assembling balanced playable decks from bulk cards is physically exhausting, economically unviable at minimum wage rates, and prone to human error.
+2. **Digital Sparring Bottleneck (Commander / EDH Format):** Commander is the world’s #1 tabletop format for MTG. Yet, existing digital platforms (Cockatrice, XMage, Untap.in) either require cumbersome manual rule adjudication without intelligent automation, or lack an adaptive AI opponent capable of simulating real 100-card multiplayer interactions and deck synergy evaluation.
+
+### 1.2. The Solution: Two-Product Synergistic Ecosystem
+We provide a closed-loop hardware-to-cloud ecosystem:
+* **Product 1 — CardForge Deckbuilder (Hardware):** A tabletop robotic card sorter and autonomous deck assembler that feeds, identifies via computer vision (3.5 cards/sec), and physically sorts bulk cards into ready-to-sell, synergized 60/100-card decks using solenoid-driven mechanical deflection.
+* **Product 2 — MTG Nexus AI Lab (Cloud Software):** A browser-based PWA and simulation sandbox that executes full MTG rules (LIFO stack, priority passes, state-based actions) with an adaptive AI sparring bot and an Advisor AI that calculates deck winrates, mulligan probabilities, and curve optimization via Monte Carlo simulations.
+
+---
+
+## 2. Product 1: CardForge Deckbuilder (Hardware Specification)
+
+### 2.1. Physical Kinematics &amp; Card Handling Track
+* **Input Hopper:** Vertical gravity-assisted hopper holding up to 1,200 raw bulk cards.
+* **Feed Roller:** D-shaped high-friction rubber roller (HP RL1-0266 standard), driving the bottom card from the stack.
+* **Separation Mechanism (Retard Pad):** Polyurethane separator pad calibrated to a 0.38 mm gap, preventing double feeds (MTG card thickness = 0.31 mm ± 0.02 mm).
+* **Conveyor &amp; Guide Rails:** Dual belt drive powered by a NEMA 17 stepper motor with silent TMC2209 driver, delivering continuous line speed of 3.5 cards per second without card surface scuffing or edge denting.
+
+### 2.2. Computer Vision &amp; Recognition Subsystem
+* **Optical Sensor:** High-framerate Sony IMX291 camera (60 FPS, global-like low motion blur) with diffused LED polarizing light tunnel to eliminate foil card glare.
+* **Local Computing Brain:** Embedded SBC (Raspberry Pi 4 / Compute Module) running an optimized C++/Python OpenCV pipeline.
+* **Card Identification Algorithm:**
+  1. Real-time perspective warp to canonical 63 × 88 mm bounding box.
+  2. Multi-point perceptual hashing (dHash) and ORB feature matching against a local SQLite database indexed from the Scryfall API (over 90,000 card printings).
+  3. Identification latency: `&lt; 18 milliseconds` per card on local CPU.
+
+### 2.3. Sorting, Diverter &amp; Assembly Mechanism
+* **Two-Pass Architecture:**
+  * **Pass 1 (Cataloging &amp; Clustering):** 1,000 cards pass under the scanner in ~4.5 minutes. The embedded optimizer clusters color identities, archetypes, and mana curves, determining the optimal 36–60 card deck list.
+  * **Pass 2 (Robotic Extraction):** The stack is re-inserted. The machine runs cards through the track. When an item matches the target deck manifest, a high-speed 12V solenoid actuator (JF-0530B) triggers in `12 ms`, diverting the card into the «Built Deck» pocket, while non-target cards fall into the bulk bin.
+* **Hardware BOM Cost:** ~15,500 ₽ (~$165 USD) per unit, enabling scalable local manufacturing.
+
+---
+
+## 3. Product 2: MTG Nexus AI Lab &amp; Commander Sandbox (Cloud Software)
+
+### 3.1. Core Rule Engine (The Stack &amp; State-Based Actions)
+* **Deterministic LIFO Stack:** Complete modeling of MTG Comprehensive Rules Section 117 (Priority &amp; Timing) and Section 608 (Resolving Spells &amp; Abilities).
+* **Turn Phase Machine:** Strict progression through Beginning (Untap, Upkeep, Draw), Pre-combat Main, Combat (Beginning, Attackers, Blockers, Damage, End of Combat), Post-combat Main, and Ending (End step, Cleanup).
+* **Precon Engine:** Out-of-the-box support for 192 official Commander precons (including complex mechanics: Bello, Bard of the Brambles; Necron Dynasties reanimation loops; Token doublers; Cascade).
+* **Custom Deck Importer:** Native parsing for Moxfield, Archidekt, and raw text decklists with automatic Scryfall metadata enrichment.
+
+### 3.2. Adaptive AI Opponent &amp; Neural Deck Advisor
+* **Sparse Heuristic AI Opponent:** Evaluates board presence, lethal math, threat assessment, mana efficiency, and counterspell holding without stalling.
+* **Monte Carlo Deck Simulator:** Runs 10,000 automated goldfish games in seconds to evaluate:
+  * Turn-by-turn mana availability and color screw probability.
+  * Average turn-to-win (Goldfish TTW).
+  * Mulligan safety score and optimal keep/mulligan recommendations.
+* **Synergy Graph Analyzer:** Maps card-to-card dependencies (e.g. Sac-outlets + Death-triggers, Ramp-to-Bomb curves) and highlights deck weaknesses.
+
+### 3.3. Technical Architecture
+* **Backend:** FastAPI (Python 3.12+), Uvicorn, asynchronous WebSockets for real-time game state broadcasts.
+* **Frontend:** Modern reactive SPA / PWA (HTML5, Tailwind-styled dark glassmorphism, responsive for mobile and desktop screens).
+* **Data Storage:** Redis for active ephemeral game states; PostgreSQL with `pgvector` for card synergy semantic search.
+
+---
+
+## 4. Hardware-to-Cloud Integration (The Closed Loop)
+
+```
+[ Physical Bulk Cards ]
+         │
+         ▼
+[ CardForge Hardware Sorter ] ──(Scanned Manifest via JSON API)──┐
+         │                                                        │
+         ▼ (Physically Assembled Deck)                            ▼
+[ Packaged Ready-to-Sell Deck ] ◄──── [ MTG Nexus Cloud Simulator ]
+                                         • Monte Carlo Winrate Test
+                                         • QR Code Certificate of Balance
+                                         • Verified Deck Power Level (1-10)
+```
+
+1. **Physical to Digital:** CardForge scans physical cards and uploads the exact inventory to MTG Nexus via API.
+2. **Algorithmic Validation:** MTG Nexus simulates 1,000 test games with the newly assembled deck to verify its balance, competitive tier, and synergy.
+3. **Value Added (Certification):** Each physical deck sold on Avito/eBay includes a printed QR code linking to its **MTG Nexus Digital Twin**, showing the customer its verified playtest stats, mana curve, and sandbox sparring link.
+
+---
+
+## 5. Cloud Infrastructure Requirements (AWS Workload Justification)
+
+To operate the global simulation layer and real-time AI matchmaking, the platform requires scalable cloud compute:
+* **EC2 Graviton3/4 Instances (`c7g.xlarge` / `t4g.xlarge`):** High-throughput, cost-effective ARM compute for running Monte Carlo simulations and asynchronous game state trees.
+* **Amazon S3 &amp; CloudFront:** Hosting high-resolution card artwork cache, pre-calculated synergy matrices, and client PWA assets.
+* **Amazon RDS / ElastiCache:** Persistent user catalog, deck registries, and low-latency session caching.
+* **Target Grant:** **AWS Activate Founders ($1,000 – $5,000 in credits)** to finance 12–24 months of core simulation and database instances.
+
+---
+
+## 6. Project Contacts &amp; Status
+* **Founder &amp; Lead Developer:** Konstantin Fedorov
+* **Email:** `Kofenberginbusiness@gmail.com`
+* **Repository / Live Sandboxes:**
+  * Hardware Spec: `cardforge_tech_map.html`
+  * Software Core: `/home/hermes/mtg-sandbox` (FastAPI / Port 8089)
+</pre>
+  </div>
+</body>
+</html>

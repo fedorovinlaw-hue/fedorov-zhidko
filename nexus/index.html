@@ -1,0 +1,723 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CardForge & MTG Nexus | Autonomous Robotic Sorter & AI Commander Sandbox</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #090d16;
+      --card-bg: rgba(18, 24, 38, 0.7);
+      --card-border: rgba(255, 255, 255, 0.08);
+      --primary: #38bdf8;
+      --primary-glow: rgba(56, 189, 248, 0.25);
+      --accent: #10b981;
+      --accent-glow: rgba(16, 185, 129, 0.25);
+      --purple: #a855f7;
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Ambient background glows */
+    .ambient-glow {
+      position: fixed;
+      width: 600px;
+      height: 600px;
+      border-radius: 50%;
+      pointer-events: none;
+      z-index: 0;
+      filter: blur(140px);
+      opacity: 0.35;
+    }
+    .glow-1 { top: -150px; left: -100px; background: #0284c7; }
+    .glow-2 { top: 40%; right: -150px; background: #059669; }
+    .glow-3 { bottom: -100px; left: 30%; background: #7c3aed; }
+
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 10;
+    }
+
+    /* Navigation */
+    nav {
+      height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid var(--card-border);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(9, 13, 22, 0.85);
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-weight: 800;
+      font-size: 20px;
+      letter-spacing: -0.5px;
+      text-decoration: none;
+      color: var(--text);
+    }
+    .brand-tag {
+      background: linear-gradient(135deg, var(--primary), var(--purple));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .nav-links {
+      display: flex;
+      gap: 24px;
+      list-style: none;
+      align-items: center;
+    }
+    .nav-links a {
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--text); }
+    .btn-contact {
+      background: rgba(56, 189, 248, 0.1);
+      color: var(--primary);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      padding: 9px 18px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-contact:hover {
+      background: var(--primary);
+      color: #041226;
+      box-shadow: 0 0 20px var(--primary-glow);
+    }
+
+    /* Hero Section */
+    .hero {
+      padding: 90px 0 70px;
+      text-align: center;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 100px;
+      background: rgba(56, 189, 248, 0.08);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      font-size: 12px;
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--primary);
+      margin-bottom: 24px;
+    }
+    .hero-badge span {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--primary);
+      box-shadow: 0 0 8px var(--primary);
+    }
+    .hero h1 {
+      font-size: clamp(34px, 5vw, 60px);
+      font-weight: 800;
+      letter-spacing: -1.5px;
+      line-height: 1.15;
+      margin-bottom: 24px;
+    }
+    .hero h1 .gradient-text {
+      background: linear-gradient(135deg, #38bdf8 0%, #10b981 50%, #c084fc 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero p {
+      max-width: 760px;
+      margin: 0 auto 36px;
+      font-size: 18px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    .hero-actions {
+      display: flex;
+      justify-content: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .btn-main {
+      background: linear-gradient(135deg, #0284c7, #0369a1);
+      color: #fff;
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-weight: 700;
+      text-decoration: none;
+      font-size: 15px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 20px var(--primary-glow);
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .btn-main:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 8px 30px rgba(56, 189, 248, 0.4);
+      background: #0284c7;
+    }
+    .btn-secondary {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      color: var(--text);
+      padding: 14px 28px;
+      border-radius: 10px;
+      font-weight: 600;
+      text-decoration: none;
+      font-size: 15px;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+    }
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.08);
+      border-color: rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+    }
+
+    /* Product Grid */
+    .section-title {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+    .section-title h2 {
+      font-size: 32px;
+      font-weight: 700;
+      letter-spacing: -0.8px;
+      margin-bottom: 12px;
+    }
+    .section-title p {
+      color: var(--text-muted);
+      font-size: 16px;
+    }
+
+    .products-split {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 32px;
+      margin-bottom: 80px;
+    }
+    @media (max-width: 900px) {
+      .products-split { grid-template-columns: 1fr; }
+    }
+
+    .product-box {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 20px;
+      padding: 36px;
+      backdrop-filter: blur(16px);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      overflow: hidden;
+      transition: transform 0.2s, border-color 0.2s;
+    }
+    .product-box:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.2);
+    }
+    .product-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      font-weight: 700;
+      margin-bottom: 14px;
+      display: inline-block;
+    }
+    .product-box.hardware .product-tag { color: #f59e0b; }
+    .product-box.software .product-tag { color: var(--primary); }
+
+    .product-box h3 {
+      font-size: 26px;
+      font-weight: 700;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+    .product-box p.lead {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-bottom: 24px;
+    }
+
+    .spec-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      margin-bottom: 28px;
+    }
+    .spec-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      font-size: 14px;
+    }
+    .spec-bullet {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 1px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .hardware .spec-bullet { background: rgba(245, 158, 11, 0.15); color: #f59e0b; }
+    .software .spec-bullet { background: rgba(56, 189, 248, 0.15); color: var(--primary); }
+
+    .action-btn-row {
+      margin-top: auto;
+      padding-top: 20px;
+      border-top: 1px solid var(--card-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .btn-action {
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s;
+    }
+    .btn-action.hardware {
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #fbbf24;
+    }
+    .btn-action.hardware:hover {
+      background: #f59e0b;
+      color: #0f172a;
+      box-shadow: 0 0 16px rgba(245, 158, 11, 0.4);
+    }
+    .btn-action.software {
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      color: var(--primary);
+    }
+    .btn-action.software:hover {
+      background: var(--primary);
+      color: #041226;
+      box-shadow: 0 0 16px var(--primary-glow);
+    }
+
+    .pill-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    .pill {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 11px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid var(--card-border);
+      padding: 4px 8px;
+      border-radius: 5px;
+      color: #cbd5e1;
+    }
+
+    /* Synergy Section */
+    .synergy-card {
+      background: linear-gradient(135deg, rgba(2, 132, 199, 0.1) 0%, rgba(16, 185, 129, 0.1) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.2);
+      border-radius: 20px;
+      padding: 44px;
+      margin-bottom: 80px;
+      text-align: center;
+    }
+    .synergy-card h3 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    .synergy-card p {
+      max-width: 800px;
+      margin: 0 auto 30px;
+      color: var(--text-muted);
+      font-size: 16px;
+    }
+    .pipeline-diagram {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 14px;
+      flex-wrap: wrap;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 13px;
+    }
+    .p-step {
+      background: #0f172a;
+      border: 1px solid var(--card-border);
+      padding: 10px 16px;
+      border-radius: 8px;
+    }
+    .p-arrow { color: var(--accent); font-weight: 700; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(4, 7, 14, 0.8);
+      backdrop-filter: blur(8px);
+      z-index: 1000;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .modal-backdrop.active { display: flex; }
+    .modal-card {
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 32px;
+      max-width: 500px;
+      width: 100%;
+      position: relative;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.6);
+    }
+    .modal-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 22px;
+      cursor: pointer;
+      line-height: 1;
+    }
+    .modal-close:hover { color: var(--text); }
+    .modal-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .modal-sub {
+      color: var(--text-muted);
+      font-size: 14px;
+      margin-bottom: 24px;
+    }
+    .email-box {
+      background: #1e293b;
+      border: 1px solid #334155;
+      padding: 14px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 20px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 14px;
+      color: var(--primary);
+    }
+    .btn-copy {
+      background: var(--primary);
+      color: #0f172a;
+      border: none;
+      padding: 6px 12px;
+      border-radius: 6px;
+      font-weight: 700;
+      cursor: pointer;
+      font-size: 12px;
+      transition: background 0.2s;
+    }
+    .btn-copy:hover { background: #7dd3fc; }
+    .toast-msg {
+      display: none;
+      margin-top: 10px;
+      color: var(--accent);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: center;
+    }
+
+    /* Footer */
+    footer {
+      border-top: 1px solid var(--card-border);
+      padding: 50px 0 30px;
+      margin-top: 30px;
+    }
+    .footer-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 20px;
+    }
+    .footer-meta {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+    .footer-meta strong { color: var(--text); }
+  </style>
+</head>
+<body>
+
+  <div class="ambient-glow glow-1"></div>
+  <div class="ambient-glow glow-2"></div>
+  <div class="ambient-glow glow-3"></div>
+
+  <nav>
+    <div class="container" style="display:flex; justify-content:space-between; align-items:center; width:100%;">
+      <a href="index.html" class="brand">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polygon points="12 2 2 7 12 12 22 7 12 2" stroke="#38bdf8"/>
+          <polyline points="2 17 12 22 22 17" stroke="#10b981"/>
+          <polyline points="2 12 12 17 22 12" stroke="#a855f7"/>
+        </svg>
+        <span>CARDFORGE <span class="brand-tag">& MTG NEXUS</span></span>
+      </a>
+      <ul class="nav-links">
+        <li><a href="#products">Products</a></li>
+        <li><a href="hardware-spec.html">Hardware Spec</a></li>
+        <li><a href="https://hay-explosion-nicholas-macintosh.trycloudflare.com/" target="_blank">Live Sandbox</a></li>
+        <li><a href="whitepaper.html">Whitepaper / ТЗ</a></li>
+      </ul>
+      <button class="btn-contact" onclick="openContactModal()">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/>
+          <polyline points="22,6 12,13 2,6"/>
+        </svg>
+        Contact Founder
+      </button>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <!-- HERO -->
+    <section class="hero">
+      <div class="hero-badge">
+        <span></span> HARDWARE & CLOUD AI FOR MAGIC: THE GATHERING
+      </div>
+      <h1>
+        From Bulk Pile to Battle-Tested Deck.<br>
+        <span class="gradient-text">Robotics Meets Neural Sparring.</span>
+      </h1>
+      <p>
+        The world's first unified TCG engineering stack: high-speed optical card sorting robotics coupled with a cloud-based Comprehensive Rules simulation engine for Commander (EDH).
+      </p>
+      <div class="hero-actions">
+        <a href="https://hay-explosion-nicholas-macintosh.trycloudflare.com/" target="_blank" class="btn-main">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="5 3 19 12 5 21 5 3"/>
+          </svg>
+          Launch Interactive Sandbox
+        </a>
+        <a href="hardware-spec.html" class="btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="2" y="3" width="20" height="14" rx="2" ry="2"/>
+            <line x1="8" y1="21" x2="16" y2="21"/>
+            <line x1="12" y1="17" x2="12" y2="21"/>
+          </svg>
+          Open Hardware Blueprints
+        </a>
+      </div>
+    </section>
+
+    <!-- PRODUCTS GRID -->
+    <section id="products">
+      <div class="section-title">
+        <h2>Two Products. One Scalable Engine.</h2>
+        <p>Bridging physical trading card inventory with real-time cloud playtesting and algorithmic valuation.</p>
+      </div>
+
+      <div class="products-split">
+
+        <!-- PRODUCT 1: HARDWARE -->
+        <div class="product-box hardware" id="hardware">
+          <span class="product-tag">PRODUCT 01 // ROBOTIC HARDWARE</span>
+          <h3>CardForge Deckbuilder</h3>
+          <p class="lead">
+            Autonomous mechanical card sorter and robotic deck assembler designed for secondary card vendors and collectors.
+          </p>
+          <ul class="spec-list">
+            <li class="spec-item">
+              <span class="spec-bullet">✓</span>
+              <div><strong>High-Speed Throughput:</strong> Feeds and catalogs at 3.5 cards per second using industrial D-shape friction rollers.</div>
+            </li>
+            <li class="spec-item">
+              <span class="spec-bullet">✓</span>
+              <div><strong>Zero Jam Retard Pad:</strong> Calibrated 0.38 mm barrier ensures single-card passes without damaging mint corners.</div>
+            </li>
+            <li class="spec-item">
+              <span class="spec-bullet">✓</span>
+              <div><strong>OpenCV Machine Vision:</strong> 60 FPS Sony IMX optical tunnel with offline Scryfall perceptual dHash matching (<18ms/card).</div>
+            </li>
+            <li class="spec-item">
+              <span class="spec-bullet">✓</span>
+              <div><strong>Solenoid Diverter:</strong> 12 ms impulse deflection directly outputs completed 60/100-card synergized decks into target bins.</div>
+            </li>
+          </ul>
+          <div class="action-btn-row">
+            <div class="pill-group">
+              <span class="pill">Raspberry Pi 4</span>
+              <span class="pill">NEMA 17</span>
+              <span class="pill">BOM ~$165</span>
+            </div>
+            <a href="hardware-spec.html" class="btn-action hardware">
+              View Kinematics & BOM &rarr;
+            </a>
+          </div>
+        </div>
+
+        <!-- PRODUCT 2: SOFTWARE -->
+        <div class="product-box software" id="sandbox">
+          <span class="product-tag">PRODUCT 02 // CLOUD AI SIMULATOR</span>
+          <h3>MTG Nexus (AI Lab & Sandbox)</h3>
+          <p class="lead">
+            Browser-based full-rules Commander sandbox with an adaptive AI sparring bot and Monte Carlo deck optimization.
+          </p>
+          <ul class="spec-list">
+            <li class="spec-item">
+              <span class="spec-bullet">✓</span>
+              <div><strong>Deterministic LIFO Stack:</strong> Rigorous implementation of priority, triggers, and state-based actions.</div>
+            </li>
+            <li class="spec-item">
+              <span class="spec-bullet">✓</span>
+              <div><strong>192 Commander Precons:</strong> Instant testing against official precons or imported Moxfield/Archidekt decklists.</div>
+            </li>
+            <li class="spec-item">
+              <span class="spec-bullet">✓</span>
+              <div><strong>Adaptive AI Opponent:</strong> Threat-assessing sparring partner capable of executing complex combos and combat math.</div>
+            </li>
+            <li class="spec-item">
+              <span class="spec-bullet">✓</span>
+              <div><strong>Neural Advisor AI:</strong> 10,000-game Monte Carlo simulation evaluates mulligan curves, ramp speed, and winrates.</div>
+            </li>
+          </ul>
+          <div class="action-btn-row">
+            <div class="pill-group">
+              <span class="pill">FastAPI</span>
+              <span class="pill">Python 3.12</span>
+              <span class="pill">AWS Ready</span>
+            </div>
+            <a href="https://hay-explosion-nicholas-macintosh.trycloudflare.com/" target="_blank" class="btn-action software">
+              Launch Sandbox Engine &rarr;
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- SYNERGY -->
+    <section class="synergy-card" id="synergy">
+      <h3>The Closed-Loop Competitive Edge</h3>
+      <p>
+        Unsorted bulk cards enter CardForge in real life, are scanned and assembled into viable decks, and are immediately stress-tested in MTG Nexus cloud simulations to certify winrates and power levels before retail packaging.
+      </p>
+      <div class="pipeline-diagram">
+        <div class="p-step">1,000 Bulk Cards</div>
+        <div class="p-arrow">&rarr;</div>
+        <div class="p-step">CardForge Optical Scan</div>
+        <div class="p-arrow">&rarr;</div>
+        <div class="p-step">Robotic Sorter Ejection</div>
+        <div class="p-arrow">&rarr;</div>
+        <div class="p-step">MTG Nexus 1,000x Simulation</div>
+        <div class="p-arrow">&rarr;</div>
+        <div class="p-step">Certified Ready-to-Sell Deck</div>
+      </div>
+    </section>
+
+  </div>
+
+  <!-- CONTACT MODAL -->
+  <div class="modal-backdrop" id="contactModal" onclick="if(event.target===this) closeContactModal()">
+    <div class="modal-card">
+      <button class="modal-close" onclick="closeContactModal()">&times;</button>
+      <h3 class="modal-title">Get in Touch with Founders</h3>
+      <p class="modal-sub">Inquiries regarding technology licensing, pilot testing, and investor access.</p>
+      <div class="email-box">
+        <span id="founderEmail">Kofenberginbusiness@gmail.com</span>
+        <button class="btn-copy" onclick="copyEmail()">Copy</button>
+      </div>
+      <div style="display:flex; gap:10px;">
+        <a href="mailto:Kofenberginbusiness@gmail.com" class="btn-main" style="width:100%; justify-content:center;">
+          Open in Mail App &rarr;
+        </a>
+      </div>
+      <div class="toast-msg" id="toastMsg">✓ Email copied to clipboard!</div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="container footer-content">
+      <div class="footer-meta">
+        <strong>CardForge & MTG Nexus</strong> &middot; Hardware & Cloud Initiative<br>
+        Founder & Lead: Konstantin Fedorov
+      </div>
+      <div class="footer-meta">
+        <a href="whitepaper.html" style="color:var(--primary); text-decoration:none; margin-right:16px;">View Full Whitepaper / ТЗ</a>
+        <a href="hardware-spec.html" style="color:var(--primary); text-decoration:none;">Hardware Blueprints</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    function openContactModal() {
+      document.getElementById('contactModal').classList.add('active');
+    }
+    function closeContactModal() {
+      document.getElementById('contactModal').classList.remove('active');
+      document.getElementById('toastMsg').style.display = 'none';
+    }
+    function copyEmail() {
+      const email = document.getElementById('founderEmail').innerText;
+      navigator.clipboard.writeText(email).then(() => {
+        const toast = document.getElementById('toastMsg');
+        toast.style.display = 'block';
+        setTimeout(() => { toast.style.display = 'none'; }, 3000);
+      }).catch(err => {
+        prompt('Copy email manually:', email);
+      });
+    }
+  </script>
+
+</body>
+</html>
